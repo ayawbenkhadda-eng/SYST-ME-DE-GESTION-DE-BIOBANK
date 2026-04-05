@@ -1,0 +1,710 @@
+--Création de la base de données:
+CREATE DATABASE BioBankDB
+GO
+USE BioBankDB
+GO
+--Création de la table Donneur:
+Create TABLE Donneur (
+    DonorID INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    DateOfBirth DATE,
+    Gender VARCHAR(10),
+    BloodType VARCHAR(5),
+    Phone VARCHAR(20),
+    Email VARCHAR(100)
+)
+go
+--Création de la table Type_Echantillon:
+CREATE TABLE Type_Echantillon (
+    SampleTypeID INT IDENTITY(1,1) PRIMARY KEY,
+    TypeName VARCHAR(50) NOT NULL,
+    Description VARCHAR(255),
+    StorageTemp VARCHAR(20)
+)
+go
+--Création de la table stockage:
+CREATE TABLE Stockage (
+    StorageID INT IDENTITY(1,1) PRIMARY KEY,
+    Location VARCHAR(100),
+    Temperature VARCHAR(20),
+    Capacity INT,
+    StorageType VARCHAR(50)
+)
+go
+--Création de la table chercheur:
+CREATE TABLE Chercheur (
+    ResearcherID INT IDENTITY(1,1) PRIMARY KEY,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    Email VARCHAR(100),
+    Specialization VARCHAR(100),
+    Institution VARCHAR(100)
+)
+--Création de la table projet:
+CREATE TABLE Projet (
+    ProjectID INT IDENTITY(1,1) PRIMARY KEY,
+    ProjectName VARCHAR(100),
+    StartDate DATE,
+    EndDate DATE,
+    Budget DECIMAL(10,2),
+    Status VARCHAR(50),
+    LeadResearcherID INT,
+    CONSTRAINT FK_Projet_Chercheur
+        FOREIGN KEY (LeadResearcherID)
+        REFERENCES Chercheur(ResearcherID)
+)
+go
+--Création de la table Echantillon
+CREATE TABLE Echantillon (
+    SampleID INT IDENTITY(1,1) PRIMARY KEY,
+    DonorID INT NOT NULL,
+    SampleTypeID INT NOT NULL,
+    StorageID INT NOT NULL,
+    CollectionDate DATE,
+    Quantity INT,
+    Status VARCHAR(50),
+    Barcode VARCHAR(50) UNIQUE,
+
+    CONSTRAINT FK_Echantillon_Donneur
+        FOREIGN KEY (DonorID)
+        REFERENCES Donneur(DonorID),
+    CONSTRAINT FK_Echantillon_Type
+        FOREIGN KEY (SampleTypeID)
+        REFERENCES Type_Echantillon(SampleTypeID),
+    CONSTRAINT FK_Echantillon_Stockage
+        FOREIGN KEY (StorageID)
+        REFERENCES Stockage(StorageID)
+)
+go
+--Création de la table analyse:
+CREATE TABLE Analyse (
+    AnalysisID INT IDENTITY(1,1) PRIMARY KEY,
+    SampleID INT NOT NULL,
+    ProjectID INT NOT NULL,
+    ResearcherID INT NOT NULL,
+    AnalysisDate DATE,
+    AnalysisType VARCHAR(100),
+    Results VARCHAR(255),
+
+    CONSTRAINT FK_Analyse_Echantillon
+        FOREIGN KEY (SampleID)
+        REFERENCES Echantillon(SampleID),
+    CONSTRAINT FK_Analyse_Projet
+        FOREIGN KEY (ProjectID)
+        REFERENCES Projet(ProjectID),
+    CONSTRAINT FK_Analyse_Chercheur
+        FOREIGN KEY (ResearcherID)
+        REFERENCES Chercheur(ResearcherID)
+)
+go
+--Peuplement de la base:
+
+--table donneur:
+INSERT INTO Donneur VALUES
+('Ahmed','El Amrani','1985-04-12','Homme','A+','0611111111','ahmed@mail.com'),
+('Sara','Benali','1990-08-22','Femme','O-','0622222222','sara@mail.com'),
+('Youssef','Kamal','1978-01-10','Homme','B+','0633333333','youssef@mail.com'),
+('Imane','Zahra','1995-11-30','Femme','AB+','0644444444','imane@mail.com'),
+('Omar','Fassi','1982-06-18','Homme','O+','0655555555','omar@mail.com'),
+('Khadija','Rahmani','1988-03-14','Femme','A-','0666666666','khadija@mail.com'),
+('Hassan','Lahlou','1975-07-09','Homme','B-','0677777777','hassan@mail.com'),
+('Nour','Ait Ali','1992-09-25','Femme','O+','0688888888','nour@mail.com'),
+('Rachid','Toumi','1980-12-01','Homme','A+','0699999999','rachid@mail.com'),
+('Salma','Idrissi','1998-05-20','Femme','AB-','0600000000','salma@mail.com')
+
+-- table  Type_Echantillon:
+INSERT INTO Type_Echantillon VALUES
+('Sang','Sang humain','-20°C'),
+('Salive','Salive humaine','-10°C'),
+('Tissu','Tissu biologique','-80°C'),
+('Plasma','Plasma sanguin','-30°C'),
+('Sérum','Sérum','-20°C'),
+('Urine','Urine','4°C'),
+('ADN','ADN extrait','-80°C'),
+('ARN','ARN extrait','-80°C'),
+('Cellules','Cellules vivantes','-196°C'),
+('Cheveux','Cheveux','Ambiante')
+
+--table stockage:
+INSERT INTO Stockage VALUES
+('Congélateur A','-20°C',100,'Congélateur'),
+('Congélateur B','-80°C',50,'Ultra-froid'),
+('Salle froide 1','4°C',200,'Réfrigérateur'),
+('Azote liquide 1','-196°C',30,'Cryogénique'),
+('Congélateur C','-30°C',80,'Congélateur'),
+('Congélateur D','-20°C',120,'Congélateur'),
+('Salle sèche','Ambiante',300,'Placard'),
+('Cryo Box 1','-80°C',40,'Cryobox'),
+('Cryo Box 2','-80°C',40,'Cryobox'),
+('Réfrigérateur B','4°C',150,'Réfrigérateur')
+
+--table chercheur
+INSERT INTO Chercheur VALUES
+('Nadia','Rami','nadia@univ.ma','Génétique','Univ Rabat'),
+('Karim','Saidi','karim@univ.ma','Biologie','Univ Casa'),
+('Laila','Mansouri','laila@univ.ma','Oncologie','Univ Fes'),
+('Yassin','Berrada','yassin@univ.ma','Immunologie','Univ Oujda'),
+('Samir','El Khatib','samir@univ.ma','Biochimie','Univ Agadir'),
+('Hajar','Alaoui','hajar@univ.ma','Microbiologie','Univ Tanger'),
+('Amine','Zouhair','amine@univ.ma','Virologie','Univ Meknes'),
+('Salim','Qadiri','salim@univ.ma','Pharmacologie','Univ Casa'),
+('Meryem','Chraibi','meryem@univ.ma','Neurosciences','Univ Rabat'),
+('Othmane','Belkadi','othmane@univ.ma','Epidémiologie','Univ Marrakech')
+
+--table projet:
+INSERT INTO Projet VALUES
+('Cancer du sein','2024-01-01','2025-01-01',500000,'En cours',1),
+('Diabète','2023-03-01','2024-12-31',300000,'En cours',2),
+('Maladies génétiques','2024-02-01','2025-06-01',450000,'Planifié',3),
+('COVID-19','2022-01-01','2023-06-01',600000,'Terminé',4),
+('Vaccins','2023-05-01','2024-11-01',350000,'En cours',5),
+('Cancers rares','2024-04-01','2026-01-01',700000,'En cours',6),
+('VIH','2022-06-01','2024-06-01',400000,'Terminé',7),
+('Santé infantile','2023-09-01','2025-03-01',250000,'En cours',8),
+('Neurosciences','2024-01-15','2025-12-15',550000,'En cours',9),
+('Maladies auto-immunes','2023-10-01','2025-10-01',480000,'En cours',10)
+
+--table echantillon:
+INSERT INTO Echantillon VALUES
+(1,1,1,'2024-02-01',10,'Disponible','BC001'),
+(2,2,2,'2024-02-05',5,'Utilisé','BC002'),
+(3,3,3,'2024-02-10',8,'Disponible','BC003'),
+(4,4,4,'2024-02-15',6,'Disponible','BC004'),
+(5,5,5,'2024-03-01',12,'Disponible','BC005'),
+(6,6,6,'2024-03-05',7,'Utilisé','BC006'),
+(7,7,7,'2024-03-10',9,'Disponible','BC007'),
+(8,8,8,'2024-03-15',4,'Disponible','BC008'),
+(9,9,9,'2024-03-20',11,'Disponible','BC009'),
+(10,10,10,'2024-03-25',3,'Utilisé','BC010')
+
+--table analyse:
+INSERT INTO Analyse VALUES
+(1,1,1,'2024-04-01','Analyse ADN','Normal'),
+(2,2,2,'2024-04-02','Analyse sanguine','Anomalie'),
+(3,3,3,'2024-04-03','Analyse tissulaire','OK'),
+(4,4,4,'2024-04-04','Test immunitaire','Positif'),
+(5,5,5,'2024-04-05','Analyse cellulaire','Stable'),
+(6,6,6,'2024-04-06','Analyse biochimique','Variation'),
+(7,7,7,'2024-04-07','Analyse virale','Négatif'),
+(8,8,8,'2024-04-08','Analyse urinaire','Normal'),
+(9,9,9,'2024-04-09','Analyse neurologique','À surveiller'),
+(10,10,10,'2024-04-10','Analyse génétique','Mutation détectée')
+
+USE BioBankDB
+GO
+
+
+
+SELECT * FROM Donneur;
+
+
+SELECT FirstName, LastName FROM Donneur;
+
+
+SELECT FirstName, LastName, BloodType 
+FROM Donneur 
+WHERE BloodType = 'A+';
+
+
+SELECT * FROM Echantillon 
+WHERE Status = 'Disponible';
+
+
+SELECT ProjectName, StartDate, Budget 
+FROM Projet 
+WHERE Status = 'En cours';
+
+
+SELECT FirstName, LastName, Specialization 
+FROM Chercheur 
+WHERE Institution = 'Univ Rabat';
+
+
+SELECT TypeName, StorageTemp 
+FROM Type_Echantillon 
+WHERE StorageTemp LIKE '%-80%' OR StorageTemp LIKE '%-196%';
+
+
+SELECT FirstName, LastName, DateOfBirth 
+FROM Donneur 
+ORDER BY LastName ASC;
+
+
+SELECT TOP 5 ProjectName, Budget, Status 
+FROM Projet 
+ORDER BY Budget DESC;
+
+
+SELECT SampleID, Barcode, CollectionDate, Status 
+FROM Echantillon 
+ORDER BY CollectionDate DESC;
+
+
+SELECT TOP 3 FirstName, LastName, DateOfBirth 
+FROM Donneur 
+ORDER BY DateOfBirth DESC;
+
+
+SELECT 
+    e.SampleID,
+    e.Barcode,
+    d.FirstName + ' ' + d.LastName AS NomComplet,
+    e.CollectionDate,
+    e.Status
+FROM Echantillon e
+INNER JOIN Donneur d ON e.DonorID = d.DonorID;
+
+
+SELECT 
+    e.SampleID,
+    e.Barcode,
+    t.TypeName,
+    e.Quantity,
+    e.Status
+FROM Echantillon e
+INNER JOIN Type_Echantillon t ON e.SampleTypeID = t.SampleTypeID;
+
+
+SELECT 
+    e.SampleID,
+    e.Barcode,
+    s.Location,
+    s.Temperature,
+    e.Status
+FROM Echantillon e
+INNER JOIN Stockage s ON e.StorageID = s.StorageID;
+
+
+SELECT 
+    p.ProjectName,
+    c.FirstName + ' ' + c.LastName AS ChercheurPrincipal,
+    c.Specialization,
+    p.Budget,
+    p.Status
+FROM Projet p
+INNER JOIN Chercheur c ON p.LeadResearcherID = c.ResearcherID;
+
+
+SELECT 
+    a.AnalysisID,
+    a.AnalysisType,
+    d.FirstName + ' ' + d.LastName AS Donneur,
+    e.Barcode AS CodeEchantillon,
+    p.ProjectName,
+    c.FirstName + ' ' + c.LastName AS Chercheur,
+    a.AnalysisDate,
+    a.Results
+FROM Analyse a
+INNER JOIN Echantillon e ON a.SampleID = e.SampleID
+INNER JOIN Donneur d ON e.DonorID = d.DonorID
+INNER JOIN Projet p ON a.ProjectID = p.ProjectID
+INNER JOIN Chercheur c ON a.ResearcherID = c.ResearcherID;
+
+
+SELECT COUNT(*) AS NombreDonneurs FROM Donneur;
+
+
+SELECT Status, COUNT(*) AS Nombre 
+FROM Echantillon 
+GROUP BY Status;
+
+
+SELECT SUM(Budget) AS BudgetTotal FROM Projet;
+
+
+SELECT AVG(Budget) AS BudgetMoyen FROM Projet;
+
+SELECT 
+    t.TypeName,
+    COUNT(e.SampleID) AS NombreEchantillons
+FROM Type_Echantillon t
+LEFT JOIN Echantillon e ON t.SampleTypeID = e.SampleTypeID
+GROUP BY t.TypeName
+ORDER BY NombreEchantillons DESC;
+
+SELECT 
+    c.FirstName + ' ' + c.LastName AS Chercheur,
+    COUNT(p.ProjectID) AS NombreProjets
+FROM Chercheur c
+LEFT JOIN Projet p ON c.ResearcherID = p.LeadResearcherID
+GROUP BY c.FirstName, c.LastName
+ORDER BY NombreProjets DESC;
+
+
+SELECT 
+    StorageType,
+    SUM(Capacity) AS CapaciteTotale,
+    COUNT(*) AS NombreUnites
+FROM Stockage
+GROUP BY StorageType;
+
+
+SELECT 
+    d.FirstName + ' ' + d.LastName AS Donneur,
+    COUNT(e.SampleID) AS NombreEchantillons
+FROM Donneur d
+LEFT JOIN Echantillon e ON d.DonorID = e.DonorID
+GROUP BY d.FirstName, d.LastName
+ORDER BY NombreEchantillons DESC;
+
+
+SELECT 
+    t.TypeName,
+    COUNT(e.SampleID) AS Nombre
+FROM Type_Echantillon t
+LEFT JOIN Echantillon e ON t.SampleTypeID = e.SampleTypeID
+GROUP BY t.TypeName
+HAVING COUNT(e.SampleID) > 0;
+
+
+SELECT Status, COUNT(*) AS Nombre, AVG(Budget) AS BudgetMoyen
+FROM Projet
+GROUP BY Status
+HAVING AVG(Budget) > 400000;
+
+SELECT 
+    c.FirstName + ' ' + c.LastName AS Chercheur,
+    COUNT(p.ProjectID) AS NombreProjets
+FROM Chercheur c
+LEFT JOIN Projet p ON c.ResearcherID = p.LeadResearcherID
+GROUP BY c.FirstName, c.LastName
+HAVING COUNT(p.ProjectID) >= 1;
+
+
+
+SELECT * FROM Echantillon
+WHERE DonorID = (
+    SELECT DonorID FROM Donneur 
+    WHERE FirstName = 'Ahmed' AND LastName = 'El Amrani'
+);
+
+
+SELECT ProjectName, Budget 
+FROM Projet
+WHERE Budget > (SELECT AVG(Budget) FROM Projet);
+
+
+SELECT e.SampleID, e.Barcode, s.Location, s.Temperature
+FROM Echantillon e
+INNER JOIN Stockage s ON e.StorageID = s.StorageID
+WHERE s.StorageID IN (
+    SELECT StorageID FROM Stockage 
+    WHERE Temperature LIKE '%-80%' OR Temperature LIKE '%-196%'
+);
+
+
+SELECT FirstName, LastName, Specialization
+FROM Chercheur
+WHERE ResearcherID NOT IN (
+    SELECT DISTINCT LeadResearcherID FROM Projet
+);
+
+
+SELECT e.SampleID, e.Barcode, e.Status
+FROM Echantillon e
+WHERE e.SampleID NOT IN (
+    SELECT DISTINCT SampleID FROM Analyse
+);
+
+
+
+
+SELECT FirstName, LastName, Gender, BloodType
+FROM Donneur
+WHERE Gender = 'Homme' AND (BloodType = 'A+' OR BloodType = 'O+');
+
+
+SELECT SampleID, Barcode, CollectionDate, Quantity
+FROM Echantillon
+WHERE YEAR(CollectionDate) = 2024 AND Quantity > 5;
+
+
+SELECT ProjectName, Status, Budget
+FROM Projet
+WHERE (Status = 'Terminé' OR Status = 'En cours') 
+  AND Budget > 300000;
+
+
+
+SELECT FirstName, LastName, Email
+FROM Chercheur
+WHERE Email LIKE '%univ.ma%';
+
+
+SELECT FirstName, LastName, Email
+FROM Donneur
+WHERE FirstName LIKE 'S%';
+
+
+SELECT ProjectName, Status, Budget
+FROM Projet
+WHERE ProjectName LIKE '%Cancer%';
+
+
+SELECT TypeName, Description
+FROM Type_Echantillon
+WHERE TypeName LIKE '%N';
+
+
+SELECT FirstName, LastName, DateOfBirth
+FROM Donneur
+WHERE DateOfBirth > '1990-01-01';
+
+
+SELECT SampleID, Barcode, CollectionDate
+FROM Echantillon
+WHERE CollectionDate BETWEEN '2024-02-01' AND '2024-02-29';
+
+
+SELECT ProjectName, EndDate, Status
+FROM Projet
+WHERE YEAR(EndDate) = 2025;
+
+
+SELECT 
+    FirstName, 
+    LastName, 
+    DateOfBirth,
+    DATEDIFF(YEAR, DateOfBirth, GETDATE()) AS Age
+FROM Donneur;
+
+
+SELECT AnalysisID, AnalysisType, AnalysisDate
+FROM Analyse
+WHERE MONTH(AnalysisDate) = MONTH(GETDATE()) 
+  AND YEAR(AnalysisDate) = YEAR(GETDATE());
+
+
+SELECT FirstName, LastName, 'Donneur' AS Type FROM Donneur
+UNION
+SELECT FirstName, LastName, 'Chercheur' AS Type FROM Chercheur;
+
+
+SELECT ProjectName, Budget, Status, 'Budget élevé' AS Raison
+FROM Projet WHERE Budget > 500000
+UNION
+SELECT ProjectName, Budget, Status, 'Terminé' AS Raison
+FROM Projet WHERE Status = 'Terminé';
+
+
+WITH StatsProjet AS (
+    SELECT 
+        p.ProjectID,
+        p.ProjectName,
+        COUNT(a.AnalysisID) AS NombreAnalyses
+    FROM Projet p
+    LEFT JOIN Analyse a ON p.ProjectID = a.ProjectID
+    GROUP BY p.ProjectID, p.ProjectName
+)
+SELECT * FROM StatsProjet
+ORDER BY NombreAnalyses DESC;
+
+
+WITH DonneursActifs AS (
+    SELECT 
+        d.DonorID,
+        d.FirstName + ' ' + d.LastName AS NomComplet,
+        COUNT(e.SampleID) AS NombreEchantillons
+    FROM Donneur d
+    INNER JOIN Echantillon e ON d.DonorID = e.DonorID
+    GROUP BY d.DonorID, d.FirstName, d.LastName
+)
+SELECT * FROM DonneursActifs
+WHERE NombreEchantillons > 0;
+
+
+SELECT 
+    (SELECT COUNT(*) FROM Donneur) AS TotalDonneurs,
+    (SELECT COUNT(*) FROM Echantillon) AS TotalEchantillons,
+    (SELECT COUNT(*) FROM Echantillon WHERE Status = 'Disponible') AS EchantillonsDisponibles,
+    (SELECT COUNT(*) FROM Projet WHERE Status = 'En cours') AS ProjetsEnCours,
+    (SELECT SUM(Budget) FROM Projet) AS BudgetTotal,
+    (SELECT COUNT(*) FROM Analyse) AS TotalAnalyses;
+
+
+SELECT 
+    e.Status,
+    COUNT(*) AS Nombre,
+    CAST(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Echantillon) AS DECIMAL(5,2)) AS Pourcentage
+FROM Echantillon e
+GROUP BY e.Status;
+
+
+SELECT 
+    s.StorageType,
+    SUM(s.Capacity) AS CapaciteTotale,
+    COUNT(e.SampleID) AS EchantillonsStockes,
+    SUM(s.Capacity) - COUNT(e.SampleID) AS CapaciteRestante
+FROM Stockage s
+LEFT JOIN Echantillon e ON s.StorageID = e.StorageID
+GROUP BY s.StorageType;
+
+
+SELECT 
+    c.FirstName + ' ' + c.LastName AS Chercheur,
+    COUNT(DISTINCT p.ProjectID) AS NombreProjets,
+    COUNT(a.AnalysisID) AS NombreAnalyses,
+    c.Specialization
+FROM Chercheur c
+LEFT JOIN Projet p ON c.ResearcherID = p.LeadResearcherID
+LEFT JOIN Analyse a ON c.ResearcherID = a.ResearcherID
+GROUP BY c.FirstName, c.LastName, c.Specialization
+ORDER BY NombreAnalyses DESC;
+
+
+SELECT 
+    e.SampleID,
+    e.Barcode,
+    d.FirstName + ' ' + d.LastName AS Donneur,
+    t.TypeName,
+    s.Location AS Stockage,
+    s.Temperature,
+    e.CollectionDate,
+    e.Status,
+    a.AnalysisType,
+    a.AnalysisDate,
+    p.ProjectName
+FROM Echantillon e
+INNER JOIN Donneur d ON e.DonorID = d.DonorID
+INNER JOIN Type_Echantillon t ON e.SampleTypeID = t.SampleTypeID
+INNER JOIN Stockage s ON e.StorageID = s.StorageID
+LEFT JOIN Analyse a ON e.SampleID = a.SampleID
+LEFT JOIN Projet p ON a.ProjectID = p.ProjectID
+WHERE e.SampleID = 1;
+
+
+SELECT 
+    YEAR(CollectionDate) AS Annee,
+    MONTH(CollectionDate) AS Mois,
+    COUNT(*) AS NombreCollectes,
+    SUM(Quantity) AS QuantiteTotale
+FROM Echantillon
+GROUP BY YEAR(CollectionDate), MONTH(CollectionDate)
+ORDER BY Annee DESC, Mois DESC;
+
+SELECT 
+    Status,
+    COUNT(*) AS NombreProjets,
+    SUM(Budget) AS BudgetTotal,
+    AVG(Budget) AS BudgetMoyen,
+    MIN(StartDate) AS PlusAncien,
+    MAX(EndDate) AS PlusRecent
+FROM Projet
+GROUP BY Status;
+
+
+SELECT 
+    BloodType,
+    COUNT(*) AS Nombre,
+    CAST(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM Donneur) AS DECIMAL(5,2)) AS Pourcentage
+FROM Donneur
+GROUP BY BloodType
+ORDER BY Nombre DESC;
+
+
+SELECT 
+    c.Institution,
+    COUNT(DISTINCT c.ResearcherID) AS NombreChercheurs,
+    COUNT(DISTINCT p.ProjectID) AS NombreProjets,
+    COUNT(a.AnalysisID) AS NombreAnalyses
+FROM Chercheur c
+LEFT JOIN Projet p ON c.ResearcherID = p.LeadResearcherID
+LEFT JOIN Analyse a ON c.ResearcherID = a.ResearcherID
+GROUP BY c.Institution
+ORDER BY NombreProjets DESC;
+
+
+
+
+SELECT 
+    e.SampleID,
+    e.Barcode,
+    d.FirstName + ' ' + d.LastName AS Donneur,
+    e.CollectionDate,
+    DATEDIFF(DAY, e.CollectionDate, GETDATE()) AS JoursDepuisCollecte
+FROM Echantillon e
+INNER JOIN Donneur d ON e.DonorID = d.DonorID
+LEFT JOIN Analyse a ON e.SampleID = a.SampleID
+WHERE a.AnalysisID IS NULL 
+  AND e.Status = 'Disponible'
+  AND DATEDIFF(DAY, e.CollectionDate, GETDATE()) > 30;
+
+
+SELECT 
+    ProjectName,
+    EndDate,
+    DATEDIFF(DAY, GETDATE(), EndDate) AS JoursRestants,
+    Budget,
+    Status
+FROM Projet
+WHERE EndDate BETWEEN GETDATE() AND DATEADD(DAY, 30, GETDATE())
+  AND Status = 'En cours';
+
+
+SELECT 
+    s.Location,
+    s.Capacity AS CapaciteMax,
+    COUNT(e.SampleID) AS NombreActuel,
+    CAST(COUNT(e.SampleID) * 100.0 / s.Capacity AS DECIMAL(5,2)) AS TauxOccupation
+FROM Stockage s
+LEFT JOIN Echantillon e ON s.StorageID = e.StorageID
+GROUP BY s.Location, s.Capacity
+HAVING COUNT(e.SampleID) * 100.0 / s.Capacity > 80;
+
+
+USE BioBankDB
+GO
+-- 1. CRÉATION DES UTILISATEURS (LOGINS)
+-- On crée des comptes de connexion au serveur
+CREATE LOGIN AdminBioBank WITH PASSWORD = 'StrongPassword123!';
+CREATE LOGIN ChercheurInvite WITH PASSWORD = 'GuestPassword123!';
+
+-- On crée les utilisateurs associés dans la base de données BioBankDB
+CREATE USER AdminUser FOR LOGIN AdminBioBank;
+CREATE USER ChercheurUser FOR LOGIN ChercheurInvite;
+GO
+
+-- 2. GESTION DES DROITS POUR L'ADMINISTRATEUR
+-- L'admin a le droit d'ajouter, modifier et supprimer des données dans toutes les tables
+GRANT INSERT, UPDATE, DELETE, SELECT ON Donneur TO AdminUser;
+GRANT INSERT, UPDATE, DELETE, SELECT ON Echantillon TO AdminUser;
+GRANT INSERT, UPDATE, DELETE, SELECT ON Analyse TO AdminUser;
+-- (Tu peux ajouter les autres tables si nécessaire, mais ces 3 suffisent pour l'exemple)
+
+-- 3. GESTION DES DROITS POUR LE CHERCHEUR INVITÉ
+-- Le chercheur peut VOIR (SELECT) les tables Echantillon, Projet et Analyse
+GRANT SELECT ON Echantillon TO ChercheurUser;
+GRANT SELECT ON Projet TO ChercheurUser;
+GRANT SELECT ON Analyse TO ChercheurUser;
+
+-- 4. RESTRICTIONS STRICTES (SÉCURITÉ)
+-- Interdiction formelle au chercheur de voir les données personnelles des donneurs (Confidentialité !)
+DENY SELECT ON Donneur TO ChercheurUser;
+
+-- Interdiction au chercheur de supprimer quoi que ce soit
+DENY DELETE ON Echantillon TO ChercheurUser;
+DENY DELETE ON Analyse TO ChercheurUser;
+
+GO
+USE BioBankDB
+GO
+
+-- 1. SAUVEGARDE (BACKUP)
+
+BACKUP DATABASE BioBankDB
+TO DISK = 'C:\Program Files\Microsoft SQL Server\MSSQL16.SQLEXPRESS\MSSQL\Backup\BioBankDB.bak'
+WITH FORMAT,
+     NAME = 'Full Backup of BioBankDB';
+GO
+
+
+-- 2. RECONSTRUCTION DES INDEX (REBUILD)
+-- Cela permet d'optimiser la rapidité des recherches quand la table Echantillon deviendra très grande.
+ALTER INDEX ALL ON Echantillon REBUILD;
+GO
+
+-- 3. RAPPORT D'UTILISATION DISQUE
+-- Cette procédure système affiche l'espace utilisé par la base de données
+EXEC sp_spaceused;
+GO
